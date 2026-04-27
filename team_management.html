@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>권역 시공팀 정보 관리 - Logistics Precision</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = { darkMode: "class", theme: { extend: { colors: { primary: "#003366", background: "#f7f9fb", "on-surface": "#2a3439" } } } }
+    </script>
+    <style>
+        body { font-family: 'Inter', 'Noto Sans KR', sans-serif; }
+        .table-container::-webkit-scrollbar { height: 8px; width: 8px; }
+        .table-container::-webkit-scrollbar-track { background: #f1f5f9; }
+        .table-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .sidebar-active-indicator { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background-color: #003366; }
+        .hidden { display: none !important; }
+        input.edit-input, select.edit-input { 
+            width: 100%; padding: 4px 8px; border: 1px solid #94a3b8; rounded: 4px; font-size: 12px; outline: none; focus:border-primary; background-color: white; color: #0f172a;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface flex min-h-screen overflow-hidden">
+
+<aside class="w-64 h-screen fixed left-0 top-0 z-40 flex flex-col border-r border-slate-100 bg-white shadow-sm py-6 shrink-0">
+<div class="px-6 mb-8">
+        <a href="manager_index.html" class="block group">
+            <h1 class="text-xl font-black tracking-tight text-[#003366] uppercase group-hover:text-blue-600 transition-colors cursor-pointer leading-tight">
+                권역 통합<br>정보 관리
+            </h1>
+            <div class="h-1 w-8 bg-[#003366] mt-2 group-hover:w-16 transition-all"></div>
+        </a>
+    </div>
+        <nav class="flex-1 overflow-y-auto px-2">
+            <div class="mb-4">
+                <div class="flex items-center gap-3 px-4 py-3 bg-slate-50 text-[#003366] font-bold border-l-4 border-[#003366]">
+                    <span class="material-symbols-outlined">corporate_fare</span> 권역 통합 정보 관리
+                </div>
+                
+                <div class="ml-12 mt-2 space-y-3 border-l border-slate-100 pb-4">
+                    
+                    <div>
+                        <div class="block py-1.5 px-2 text-[13px] font-bold text-slate-700">권역 정보 관리</div>
+                        <div class="ml-3 space-y-1">
+                            <a class="nav-link block text-[12px] text-slate-500 hover:text-[#003366] py-1.5 px-2 transition-colors" href="manager_info.html">- 권역장 정보 관리</a>
+                            <a class="nav-link block text-[12px] text-slate-500 hover:text-[#003366] py-1.5 px-2 transition-colors" href="team_management.html">- 권역 시공팀 정보 관리</a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="block py-1.5 px-2 text-[13px] font-bold text-slate-700">권역 아카이브</div>
+                        <div class="ml-3 space-y-1">
+                            <a class="nav-link block text-[12px] text-slate-500 hover:text-[#003366] py-1.5 px-2 transition-colors" href="manager_archive.html">- 권역장 아카이브</a>
+                            <a class="nav-link block text-[12px] text-slate-500 hover:text-[#003366] py-1.5 px-2 transition-colors" href="team_archive.html">- 권역 시공팀 아카이브</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </nav>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                // 현재 인터넷 주소창의 파일명 추출 (예: manager_info.html)
+                const currentPath = window.location.pathname.split('/').pop();
+                
+                // 모든 메뉴 링크를 찾아서 현재 주소와 일치하면 색상 강조
+                const links = document.querySelectorAll('.nav-link');
+                links.forEach(link => {
+                    if (link.getAttribute('href') === currentPath) {
+                        link.classList.remove('text-slate-500');
+                        link.classList.add('text-[#003366]', 'font-black', 'bg-blue-50/50', 'rounded-md');
+                    }
+                });
+            });
+        </script>
+    <div class="mt-auto px-4 pb-6 border-t border-slate-50 pt-6">
+            <button onclick="handleLogout()" class="flex items-center gap-3 w-full px-4 py-3 text-red-500 font-bold hover:bg-red-50 rounded-xl transition-all group">
+                <span class="material-symbols-outlined group-hover:rotate-180 transition-transform duration-500">logout</span>
+                <span class="text-[13px]">시스템 로그아웃</span>
+            </button>
+        </div>
+
+        <script>
+            // 💡 로그아웃 처리 함수
+            function handleLogout() {
+                if (confirm("시스템에서 로그아웃 하시겠습니까?")) {
+                    // 1. 브라우저에 저장된 모든 권역장 접속 정보 삭제
+                    localStorage.removeItem('manager_key');
+                    localStorage.removeItem('manager_center');
+                    
+                    // 2. 접속 화면으로 즉시 이동
+                    window.location.href = "auth_login.html";
+                }
+            }
+
+            // 💡 세션 가드: 로그인 정보가 없으면 접속 차단 (보안 강화)
+            document.addEventListener("DOMContentLoaded", () => {
+                const managerKey = localStorage.getItem('manager_key');
+                // 현재 페이지가 로그인 페이지가 아닌데 키가 없다면 로그인 페이지로 튕겨냄
+                if (!managerKey && !window.location.pathname.includes('auth_login.html')) {
+                    alert("접속 정보가 없습니다. 다시 로그인해 주세요.");
+                    window.location.href = "auth_login.html";
+                }
+            });
+        </script>
+    </aside>
+
+
+    <div class="flex-1 ml-64 flex flex-col h-screen w-[calc(100vw-16rem)]">
+        <header class="fixed top-0 right-0 w-[calc(100%-16rem)] z-30 bg-white/85 backdrop-blur-xl border-b border-slate-100 flex justify-between items-center px-8 h-16">
+            <div class="relative w-96">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+                <input class="w-full bg-slate-50 border-none rounded-lg pl-10 pr-4 py-2 text-sm" placeholder="검색...">
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <div class="text-xs font-bold text-slate-400" id="sync-status">실시간 연동 대기 중</div>
+                <div class="flex items-center gap-1 border-l pl-4 border-slate-100">
+                    <button class="material-symbols-outlined text-primary p-2 rounded-lg hover:bg-slate-100 transition-colors">notifications</button>
+                    <button class="material-symbols-outlined text-primary p-2 rounded-lg hover:bg-slate-100 transition-colors">settings</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-8 pt-24 flex flex-col overflow-hidden">
+            <div class="flex justify-between items-end mb-6 shrink-0">
+                <div>
+                    <h2 class="text-3xl font-black text-on-surface tracking-tight">권역 시공팀 정보 관리</h2>
+                    <p class="text-sm text-slate-500 mt-1">모든 데이터 항목에 대한 전체 수정 권한을 보유하고 있습니다. (Google Sheets 및 시공팀 앱 실시간 연동)</p>
+                </div>
+                <button onclick="loadAllTeams()" class="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold hover:bg-slate-50 shadow-sm">
+                    <span class="material-symbols-outlined text-sm">refresh</span> 최신 데이터 불러오기
+                </button>
+            </div>
+
+            <div class="flex-1 bg-white rounded-xl shadow-sm border border-slate-100 flex flex-col overflow-hidden relative">
+                <div class="overflow-auto table-container h-full">
+                    <table class="w-full text-left border-collapse min-w-[3600px]">
+                        <thead class="sticky top-0 z-20 bg-slate-100 border-b border-slate-200 shadow-sm">
+                            <tr class="text-[11px] font-black text-slate-500 uppercase tracking-tight">
+                                <th class="px-4 py-4 sticky left-0 bg-slate-100 z-30 min-w-[150px] shadow-[2px_0_5px_rgba(0,0,0,0.05)]">시공팀명 (Key)</th>
+                                <th class="px-3 py-4 text-center min-w-[140px] bg-slate-200/80 sticky left-[150px] z-30 shadow-[2px_0_5px_rgba(0,0,0,0.05)]">관리/작업</th>
+                                
+                                <th class="px-4 py-4 text-primary bg-blue-50/50 min-w-[110px]">권역 직책 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-blue-50/50 min-w-[100px]">재직 구분 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-blue-50/50 min-w-[110px]">입사일 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-blue-50/50 min-w-[110px]">퇴사일 ✏️</th>
+                                
+                                <th class="px-4 py-4 text-primary bg-emerald-50/50 min-w-[100px]">이름 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-emerald-50/50 min-w-[140px]">연락처 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-emerald-50/50 min-w-[200px]">이메일 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-emerald-50/50 min-w-[110px]">생년월일 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-emerald-50/50 min-w-[300px]">주소 ✏️</th>
+                                
+                                <th class="px-4 py-4 text-primary bg-amber-50/50 min-w-[100px]">탄소배출량 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-amber-50/50 min-w-[130px]">차량번호 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-amber-50/50 min-w-[100px]">연료 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-amber-50/50 min-w-[120px]">차명 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-amber-50/50 min-w-[80px]">연식 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-amber-50/50 min-w-[100px]">최대적재량 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-amber-50/50 min-w-[140px]">차량 형태 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-amber-50/50 min-w-[140px]">번호판 구분 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-amber-50/50 min-w-[130px]">화물운송종사자격증 취득일 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-amber-50/50 min-w-[160px]">화물운송종사자격증 번호 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-amber-50/50 min-w-[160px]">운전면허번호 ✏️</th>
+                                <th class="px-4 py-4 text-primary bg-amber-50/50 min-w-[140px]">면허종류 ✏️</th>
+                            </tr>
+                        </thead>
+                        <tbody id="team-table-body" class="divide-y divide-slate-100 text-[13px]">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 🚨 본인의 구글 앱 스크립트 주소로 꼭 변경하세요!
+        const GOOGLE_APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxABPrmCFVHRv6TpZR3QOeASYp5qnsdqKiqztX4SJcVTalj-Q87Vabrt9fe9Ji07PyE/exec";
+        let allTeamData = [];
+
+        async function loadAllTeams() {
+            const status = document.getElementById('sync-status');
+            const managerRegion = localStorage.getItem('manager_key');
+            if (!managerRegion) { alert("권역장 정보 관리에서 소속 권역을 먼저 선택해주세요."); return; }
+
+            status.innerHTML = `<span class="text-primary animate-pulse">데이터를 불러오는 중...</span>`;
+            try {
+                const res = await fetch(`${GOOGLE_APP_SCRIPT_URL}?type=ALL_LIST`);
+                const result = await res.json();
+                if (result.result === 'success') {
+                    allTeamData = result.data.filter(t => t['권역시공팀'] === managerRegion);
+                    renderTable(allTeamData);
+                    status.innerText = `최신 동기화 완료 (${allTeamData.length}팀)`;
+                }
+            } catch (e) { status.innerHTML = `<span class="text-red-500">통신 오류 발생</span>`; }
+        }
+
+        // Dropdown 옵션 생성 헬퍼 함수
+        const makeSelect = (key, val, options) => {
+            let opts = options.map(o => `<option value="${o}" ${val === o ? 'selected' : ''}>${o}</option>`).join('');
+            return `<select class="edit-input hidden" data-key="${key}">${opts}</select>`;
+        };
+
+        function renderTable(teams) {
+            const tbody = document.getElementById('team-table-body');
+            tbody.innerHTML = '';
+            
+            if(teams.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="23" class="text-center py-12 text-slate-400">등록된 시공팀 데이터가 없습니다.</td></tr>`;
+                return;
+            }
+
+            teams.forEach((team, index) => {
+                const id = `row-${index}`;
+                const val = (k) => team[k] || '';
+                
+                const tr = document.createElement('tr');
+                tr.id = id;
+                tr.className = "hover:bg-blue-50/20 transition-colors group";
+                
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-bold text-primary sticky left-0 bg-white group-hover:bg-blue-50/20 z-10 shadow-[2px_0_5px_rgba(0,0,0,0.02)]">${val('시공팀명')}</td>
+                    <td class="px-3 py-3 text-center sticky left-[150px] bg-white group-hover:bg-blue-50/20 z-10 shadow-[2px_0_5px_rgba(0,0,0,0.02)]">
+                        <button class="view-btn px-3 py-1.5 bg-slate-100 text-slate-600 rounded text-xs font-bold hover:bg-primary hover:text-white transition-all w-full" onclick="toggleEdit('${id}')">전체 수정</button>
+                        <div class="edit-btn hidden flex gap-1">
+                            <button class="flex-1 py-1.5 bg-primary text-white rounded text-xs font-bold hover:bg-primary-dim shadow-sm" onclick="saveRow('${id}', '${val('시공팀명')}')">저장</button>
+                            <button class="flex-1 py-1.5 bg-slate-200 text-slate-700 rounded text-xs font-bold hover:bg-slate-300" onclick="cancelEdit('${id}')">취소</button>
+                        </div>
+                    </td>
+
+                    <td class="px-4 py-3 bg-blue-50/5 border-l border-slate-100">
+                        <span class="view-text font-bold text-primary">${val('권역 시공팀 직책')}</span>
+                        ${makeSelect('권역 시공팀 직책', val('권역 시공팀 직책'), ['시공팀', '권역장', '부권역장', '팀원'])}
+                    </td>
+                    <td class="px-4 py-3 bg-blue-50/5">
+                        <span class="view-text">${val('권역 시공팀 재직 구분')}</span>
+                        ${makeSelect('권역 시공팀 재직 구분', val('권역 시공팀 재직 구분'), ['재직', '휴직', '퇴직'])}
+                    </td>
+                    <td class="px-4 py-3 bg-blue-50/5"><span class="view-text text-slate-500">${val('권역 시공팀 입사일')}</span><input type="date" class="edit-input hidden" data-key="권역 시공팀 입사일" value="${val('권역 시공팀 입사일')}"></td>
+                    <td class="px-4 py-3 bg-blue-50/5"><span class="view-text text-slate-500">${val('권역 시공팀 퇴사일')}</span><input type="date" class="edit-input hidden" data-key="권역 시공팀 퇴사일" value="${val('권역 시공팀 퇴사일')}"></td>
+
+                    <td class="px-4 py-3 bg-emerald-50/5 border-l border-slate-100"><span class="view-text font-bold">${val('이름')}</span><input type="text" class="edit-input hidden" data-key="이름" value="${val('이름')}"></td>
+                    <td class="px-4 py-3 bg-emerald-50/5"><span class="view-text">${val('연락처')}</span><input type="text" class="edit-input hidden" data-key="연락처" value="${val('연락처')}"></td>
+                    <td class="px-4 py-3 bg-emerald-50/5"><span class="view-text">${val('이메일')}</span><input type="text" class="edit-input hidden" data-key="이메일" value="${val('이메일')}"></td>
+                    <td class="px-4 py-3 bg-emerald-50/5"><span class="view-text">${val('생년월일')}</span><input type="text" class="edit-input hidden" data-key="생년월일" value="${val('생년월일')}"></td>
+                    <td class="px-4 py-3 bg-emerald-50/5"><span class="view-text truncate block max-w-[280px]" title="${val('주소')}">${val('주소')}</span><input type="text" class="edit-input hidden" data-key="주소" value="${val('주소')}"></td>
+
+                    <td class="px-4 py-3 bg-amber-50/5 border-l border-slate-100"><span class="view-text text-green-600 font-bold">${val('탄소배출량')}</span><input type="text" class="edit-input hidden" data-key="탄소배출량" value="${val('탄소배출량')}"></td>
+                    <td class="px-4 py-3 bg-amber-50/5"><span class="view-text font-bold">${val('차량번호')}</span><input type="text" class="edit-input hidden" data-key="차량번호" value="${val('차량번호')}"></td>
+                    <td class="px-4 py-3 bg-amber-50/5">
+                        <span class="view-text">${val('연료')}</span>
+                        ${makeSelect('연료', val('연료'), ['경유', '휘발유', 'LPG', '전기'])}
+                    </td>
+                    <td class="px-4 py-3 bg-amber-50/5"><span class="view-text">${val('차명')}</span><input type="text" class="edit-input hidden" data-key="차명" value="${val('차명')}"></td>
+                    <td class="px-4 py-3 bg-amber-50/5"><span class="view-text">${val('연식')}</span><input type="text" class="edit-input hidden" data-key="연식" value="${val('연식')}"></td>
+                    <td class="px-4 py-3 bg-amber-50/5"><span class="view-text">${val('최대적재량')}</span><input type="text" class="edit-input hidden" data-key="최대적재량" value="${val('최대적재량')}"></td>
+                    <td class="px-4 py-3 bg-amber-50/5">
+                        <span class="view-text">${val('차량 형태')}</span>
+                        ${makeSelect('차량 형태', val('차량 형태'), ['밴형', '탑형', '오픈배드형', '일반카고', '냉동탑'])}
+                    </td>
+                    <td class="px-4 py-3 bg-amber-50/5">
+                        <span class="view-text">${val('번호판 구분')}</span>
+                        ${makeSelect('번호판 구분', val('번호판 구분'), ['일반 번호판', '영업용번호판', '배번호판', '자가용'])}
+                    </td>
+                    <td class="px-4 py-3 bg-amber-50/5"><span class="view-text">${val('화물운송종사자격증취득일')}</span><input type="text" class="edit-input hidden" data-key="화물운송종사자격증취득일" value="${val('화물운송종사자격증취득일')}"></td>
+                    <td class="px-4 py-3 bg-amber-50/5"><span class="view-text font-mono">${val('화물운송종사자격증번호')}</span><input type="text" class="edit-input hidden font-mono" data-key="화물운송종사자격증번호" value="${val('화물운송종사자격증번호')}"></td>
+                    <td class="px-4 py-3 bg-amber-50/5"><span class="view-text font-mono">${val('운전면허번호')}</span><input type="text" class="edit-input hidden font-mono" data-key="운전면허번호" value="${val('운전면허번호')}"></td>
+                    <td class="px-4 py-3 bg-amber-50/5">
+                        <span class="view-text">${val('면허종류')}</span>
+                        ${makeSelect('면허종류', val('면허종류'), ['1종 대형', '1종 보통', '1종 특수', '2종 보통', '2종 특수', '기타'])}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function toggleEdit(rowId) {
+            const row = document.getElementById(rowId);
+            row.classList.add('bg-blue-50/40');
+            row.querySelectorAll('.view-text, .view-btn').forEach(el => el.classList.add('hidden'));
+            row.querySelectorAll('.edit-input, .edit-btn').forEach(el => el.classList.remove('hidden'));
+        }
+
+        function cancelEdit(rowId) {
+            const row = document.getElementById(rowId);
+            row.classList.remove('bg-blue-50/40');
+            row.querySelectorAll('.edit-input').forEach(input => {
+                input.value = input.getAttribute('value') || (input.tagName === 'SELECT' ? input.querySelector('option[selected]')?.value : '');
+            });
+            row.querySelectorAll('.view-text, .view-btn').forEach(el => el.classList.remove('hidden'));
+            row.querySelectorAll('.edit-input, .edit-btn').forEach(el => el.classList.add('hidden'));
+        }
+
+        async function saveRow(rowId, teamName) {
+            const row = document.getElementById(rowId);
+            const status = document.getElementById('sync-status');
+            
+            row.querySelector('.edit-btn').innerHTML = `<span class="text-xs font-bold text-primary animate-pulse w-full text-center py-1.5 block">DB 저장 중...</span>`;
+            status.innerHTML = `<span class="text-primary animate-pulse">구글 시트 동기화 중...</span>`;
+
+            // 💡 현재 줄에 있는 모든 '.edit-input'의 값을 긁어모아 Payload 생성
+            const payload = { teamName: teamName, "시공팀명": teamName };
+            row.querySelectorAll('.edit-input').forEach(input => {
+                const key = input.getAttribute('data-key');
+                payload[key] = input.value;
+            });
+
+            try {
+                // 앱 스크립트는 이 payload에 담긴 모든 열을 알아서 찾아 덮어씌웁니다.
+                const res = await fetch(GOOGLE_APP_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ type: "INSTALLATION_TEAM_UPDATE", payload: payload })
+                });
+                const result = await res.json();
+                
+                if (result.result === 'success') {
+                    await loadAllTeams(); // 덮어씌운 최신 데이터를 다시 불러와서 깔끔하게 렌더링
+                } else {
+                    alert("저장 실패: " + result.message);
+                    cancelEdit(rowId);
+                }
+            } catch (e) {
+                alert("서버 통신 오류가 발생했습니다.");
+                cancelEdit(rowId);
+            }
+        }
+
+        function filterTeams() {
+            const query = document.getElementById('team-search').value.toLowerCase();
+            const rows = document.querySelectorAll('#team-table-body tr');
+            rows.forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(query) ? '' : 'none';
+            });
+        }
+
+        window.onload = loadAllTeams;
+    </script>
+</body>
+</html>

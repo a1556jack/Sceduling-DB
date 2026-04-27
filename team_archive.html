@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>권역 시공팀 아카이브 - Logistics Precision</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <style>
+        body { font-family: 'Inter', 'Noto Sans KR', sans-serif; }
+        .table-container::-webkit-scrollbar { height: 8px; width: 8px; }
+        .table-container::-webkit-scrollbar-track { background: #f1f5f9; }
+        .table-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .file-icon-btn { transition: all 0.2s ease; }
+        .file-icon-btn:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body class="flex min-h-screen bg-[#f7f9fb] text-[#2a3439] overflow-hidden">
+    
+    <aside class="w-64 h-screen fixed left-0 top-0 z-40 flex flex-col border-r border-slate-100 bg-white shadow-sm py-6 shrink-0">
+        <div class="px-6 mb-8">
+                <a href="manager_index.html" class="block group">
+                    <h1 class="text-xl font-black tracking-tight text-[#003366] uppercase group-hover:text-blue-600 transition-colors cursor-pointer leading-tight">
+                        권역 통합<br>정보 관리
+                    </h1>
+                    <div class="h-1 w-8 bg-[#003366] mt-2 group-hover:w-16 transition-all"></div>
+                </a>
+            </div>
+        <nav class="flex-1 overflow-y-auto px-2">
+            <div class="mb-4">
+                <div class="flex items-center gap-3 px-4 py-3 bg-slate-50 text-[#003366] font-bold border-l-4 border-[#003366]">
+                    <span class="material-symbols-outlined">corporate_fare</span> 권역 통합 정보 관리
+                </div>
+                <div class="ml-12 mt-2 space-y-3 border-l border-slate-100 pb-4">
+                    <div>
+                        <div class="block py-1.5 px-2 text-[13px] font-bold text-slate-700">권역 정보 관리</div>
+                        <div class="ml-3 space-y-1">
+                            <a class="nav-link block text-[12px] text-slate-500 hover:text-[#003366] py-1.5 px-2" href="manager_info.html">- 권역장 정보 관리</a>
+                            <a class="nav-link block text-[12px] text-slate-500 hover:text-[#003366] py-1.5 px-2" href="team_management.html">- 권역 시공팀 정보 관리</a>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="block py-1.5 px-2 text-[13px] font-bold text-slate-700">권역 아카이브</div>
+                        <div class="ml-3 space-y-1">
+                            <a class="nav-link block text-[12px] text-slate-500 hover:text-[#003366] py-1.5 px-2" href="manager_archive.html">- 권역장 아카이브</a>
+                            <a class="nav-link block text-[12px] text-[#003366] font-black bg-blue-50/50 py-1.5 px-2 rounded-md" href="team_archive.html">- 권역 시공팀 아카이브</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    <div class="mt-auto px-4 pb-6 border-t border-slate-50 pt-6">
+            <button onclick="handleLogout()" class="flex items-center gap-3 w-full px-4 py-3 text-red-500 font-bold hover:bg-red-50 rounded-xl transition-all group">
+                <span class="material-symbols-outlined group-hover:rotate-180 transition-transform duration-500">logout</span>
+                <span class="text-[13px]">시스템 로그아웃</span>
+            </button>
+        </div>
+
+        <script>
+            // 💡 로그아웃 처리 함수
+            function handleLogout() {
+                if (confirm("시스템에서 로그아웃 하시겠습니까?")) {
+                    // 1. 브라우저에 저장된 모든 권역장 접속 정보 삭제
+                    localStorage.removeItem('manager_key');
+                    localStorage.removeItem('manager_center');
+                    
+                    // 2. 접속 화면으로 즉시 이동
+                    window.location.href = "auth_login.html";
+                }
+            }
+
+            // 💡 세션 가드: 로그인 정보가 없으면 접속 차단 (보안 강화)
+            document.addEventListener("DOMContentLoaded", () => {
+                const managerKey = localStorage.getItem('manager_key');
+                // 현재 페이지가 로그인 페이지가 아닌데 키가 없다면 로그인 페이지로 튕겨냄
+                if (!managerKey && !window.location.pathname.includes('auth_login.html')) {
+                    alert("접속 정보가 없습니다. 다시 로그인해 주세요.");
+                    window.location.href = "auth_login.html";
+                }
+            });
+        </script>
+    </aside>
+
+    <main class="flex-1 ml-64 flex flex-col h-screen w-[calc(100vw-16rem)]">
+        <header class="flex justify-between items-center px-8 h-16 bg-white/85 backdrop-blur-xl border-b border-slate-100 sticky top-0 z-30">
+            <span class="text-sm font-bold text-slate-500" id="manager-identity">권역장 식별 중...</span>
+            <div class="text-xs font-bold text-slate-400" id="sync-status">데이터 동기화 대기</div>
+        </header>
+
+        <div class="p-8 flex-1 flex flex-col overflow-hidden gap-6">
+            <div class="flex justify-between items-end shrink-0">
+                <div>
+                    <h2 class="text-3xl font-black text-slate-800 tracking-tight">권역 시공팀 서류 통합 관리</h2>
+                    <p class="text-sm text-slate-500 mt-1">아이콘을 클릭하면 서류를 즉시 확인하고, [수정]을 통해 파일을 교체할 수 있습니다.</p>
+                </div>
+                <button onclick="loadTeamArchives()" class="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold shadow-sm hover:bg-slate-50 transition-all">
+                    <span class="material-symbols-outlined text-[18px]">refresh</span> 현황 새로고침
+                </button>
+            </div>
+
+            <div class="flex-1 bg-white rounded-xl shadow-sm border border-slate-100 flex flex-col overflow-hidden">
+                <div class="overflow-auto table-container h-full">
+                    <table class="w-full text-left border-collapse min-w-[1600px]">
+                        <thead class="sticky top-0 z-20 bg-slate-50 border-b border-slate-200">
+                            <tr class="text-[11px] font-black text-slate-500 uppercase tracking-tighter">
+                                <th class="px-6 py-4 sticky left-0 bg-slate-50 z-30 min-w-[180px] shadow-[2px_0_5px_rgba(0,0,0,0.05)]">시공팀명</th>
+                                <th class="px-4 py-4 text-center border-l border-slate-100">사업자등록증</th>
+                                <th class="px-4 py-4 text-center border-l border-slate-100">자동차등록증</th>
+                                <th class="px-4 py-4 text-center border-l border-slate-100">화물운송자격증</th>
+                                <th class="px-4 py-4 text-center border-l border-slate-100">운전면허증</th>
+                                <th class="px-4 py-4 text-center border-l border-slate-100">화물사업허가증</th>
+                                <th class="px-4 py-4 text-center border-l border-slate-100">시공위탁계약서</th>
+                                <th class="px-4 py-4 text-center border-l border-slate-100">택배위탁계약서</th>
+                            </tr>
+                        </thead>
+                        <tbody id="archive-table-body" class="divide-y divide-slate-100 text-sm">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <input type="file" id="master-file-input" class="hidden" accept=".pdf, image/*">
+
+    <script>
+        const GOOGLE_APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxABPrmCFVHRv6TpZR3QOeASYp5qnsdqKiqztX4SJcVTalj-Q87Vabrt9fe9Ji07PyE/exec";
+        const TEAM_DOCS = ['사업자등록증', '자동차등록증', '화물운송자격증', '운전면허증', '화물사업허가증', '시공위탁계약서', '택배위탁계약서'];
+        
+        let targetTeam = "";
+        let targetColumn = "";
+
+        async function loadTeamArchives() {
+            const status = document.getElementById('sync-status');
+            const managerRegion = localStorage.getItem('manager_key');
+            if (!managerRegion) return;
+            
+            document.getElementById('manager-identity').innerText = `소속 권역: ${managerRegion}`;
+            status.innerHTML = `<span class="text-[#003366] animate-pulse font-bold">서류 데이터 스캔 중...</span>`;
+
+            try {
+                const res = await fetch(`${GOOGLE_APP_SCRIPT_URL}?type=ALL_LIST`);
+                const result = await res.json();
+                if (result.result === 'success') {
+                    const myTeams = result.data.filter(t => t['권역시공팀'] === managerRegion);
+                    renderArchiveTable(myTeams);
+                    status.innerText = `최신 데이터 로드 완료`;
+                }
+            } catch (e) { status.innerText = `서버 연결 실패`; }
+        }
+
+        function renderArchiveTable(teams) {
+            const tbody = document.getElementById('archive-table-body');
+            tbody.innerHTML = '';
+            
+            teams.forEach(team => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-blue-50/30 transition-colors group";
+                
+                let html = `<td class="px-6 py-4 font-bold text-[#003366] sticky left-0 bg-white group-hover:bg-blue-50/30 z-10 shadow-[2px_0_5px_rgba(0,0,0,0.02)] border-r border-slate-50">${team['시공팀명']}</td>`;
+
+                TEAM_DOCS.forEach(doc => {
+                    const fileUrl = team[doc];
+                    const exists = !!fileUrl && fileUrl.toString().startsWith('http');
+
+                    html += `
+                    <td class="px-4 py-5 text-center border-l border-slate-50">
+                        <div class="flex flex-col items-center gap-3">
+                            <button onclick="${exists ? `window.open('${fileUrl}')` : `alert('등록된 서류가 없습니다.')`}" 
+                                class="file-icon-btn inline-flex items-center justify-center w-12 h-12 rounded-xl transition-all border
+                                ${exists ? 'bg-white text-[#003366] border-blue-200 shadow-md ring-4 ring-blue-50' : 'bg-slate-50 text-slate-300 border-dashed border-slate-200 shadow-none'}">
+                                <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' ${exists ? 1 : 0};">
+                                    ${exists ? 'description' : 'upload_file'}
+                                </span>
+                            </button>
+                            
+                            <button onclick="triggerMasterUpload('${team['시공팀명']}', '${doc}')" 
+                                class="text-[11px] font-black uppercase px-3 py-1 rounded border transition-all
+                                ${exists ? 'text-slate-400 border-slate-200 hover:text-[#003366] hover:border-[#003366] hover:bg-blue-50' : 'text-red-500 border-red-100 bg-red-50 hover:bg-red-100'}">
+                                ${exists ? '수정' : '신규등록'}
+                            </button>
+                        </div>
+                    </td>`;
+                });
+
+                tr.innerHTML = html;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function triggerMasterUpload(teamName, docKey) {
+            targetTeam = teamName;
+            targetColumn = docKey;
+            document.getElementById('master-file-input').click();
+        }
+
+        document.getElementById('master-file-input').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const status = document.getElementById('sync-status');
+            status.innerHTML = `<span class="text-orange-600 animate-pulse font-bold">${targetTeam} 서류 전송 중...</span>`;
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = async () => {
+                const base64Data = reader.result.split(',')[1];
+                const bodyData = {
+                    type: "INSTALLATION_TEAM_UPDATE",
+                    payload: { "시공팀명": targetTeam, "teamName": targetTeam }, 
+                    fileData: base64Data,
+                    columnName: targetColumn,
+                    mimeType: file.type
+                };
+
+                try {
+                    const res = await fetch(GOOGLE_APP_SCRIPT_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(bodyData)
+                    });
+                    const result = await res.json();
+                    if (result.result === 'success') {
+                        status.innerText = "업로드 완료!";
+                        loadTeamArchives();
+                    } else { alert("오류: " + result.message); }
+                } catch (err) { alert("서버 통신 중 에러가 발생했습니다."); }
+            };
+            e.target.value = ''; 
+        });
+
+        window.onload = loadTeamArchives;
+    </script>
+</body>
+</html>

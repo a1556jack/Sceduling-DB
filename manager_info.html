@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>권역장 정보 관리 - Logistics Precision</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#003366",
+                        "surface-container-low": "#f0f4f7",
+                        "on-surface": "#2a3439",
+                        "on-surface-variant": "#566166"
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', 'Noto Sans KR', sans-serif; }
+        .sidebar-active-indicator { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background-color: #003366; }
+        select { appearance: none; -webkit-appearance: none; }
+    </style>
+</head>
+<body class="bg-[#f7f9fb] text-on-surface flex min-h-screen">
+    
+<aside class="w-64 h-screen fixed left-0 top-0 z-40 flex flex-col border-r border-slate-100 bg-white shadow-sm py-6 shrink-0">
+        <div class="px-6 mb-8">
+                <a href="manager_index.html" class="block group">
+                    <h1 class="text-xl font-black tracking-tight text-[#003366] uppercase group-hover:text-blue-600 transition-colors cursor-pointer leading-tight">
+                        권역 통합<br>정보 관리
+                    </h1>
+                    <div class="h-1 w-8 bg-[#003366] mt-2 group-hover:w-16 transition-all"></div>
+                </a>
+            </div>
+        <nav class="flex-1 overflow-y-auto px-2">
+            <div class="mb-4">
+                <div class="flex items-center gap-3 px-4 py-3 bg-slate-50 text-[#003366] font-bold border-l-4 border-[#003366]">
+                    <span class="material-symbols-outlined">corporate_fare</span> 권역 통합 정보 관리
+                </div>
+                
+                <div class="ml-12 mt-2 space-y-3 border-l border-slate-100 pb-4">
+                    
+                    <div>
+                        <div class="block py-1.5 px-2 text-[13px] font-bold text-slate-700">권역 정보 관리</div>
+                        <div class="ml-3 space-y-1">
+                            <a class="nav-link block text-[12px] text-slate-500 hover:text-[#003366] py-1.5 px-2 transition-colors" href="manager_info.html">- 권역장 정보 관리</a>
+                            <a class="nav-link block text-[12px] text-slate-500 hover:text-[#003366] py-1.5 px-2 transition-colors" href="team_management.html">- 권역 시공팀 정보 관리</a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="block py-1.5 px-2 text-[13px] font-bold text-slate-700">권역 아카이브</div>
+                        <div class="ml-3 space-y-1">
+                            <a class="nav-link block text-[12px] text-slate-500 hover:text-[#003366] py-1.5 px-2 transition-colors" href="manager_archive.html">- 권역장 아카이브</a>
+                            <a class="nav-link block text-[12px] text-slate-500 hover:text-[#003366] py-1.5 px-2 transition-colors" href="team_archive.html">- 권역 시공팀 아카이브</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </nav>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                // 현재 인터넷 주소창의 파일명 추출 (예: manager_info.html)
+                const currentPath = window.location.pathname.split('/').pop();
+                
+                // 모든 메뉴 링크를 찾아서 현재 주소와 일치하면 색상 강조
+                const links = document.querySelectorAll('.nav-link');
+                links.forEach(link => {
+                    if (link.getAttribute('href') === currentPath) {
+                        link.classList.remove('text-slate-500');
+                        link.classList.add('text-[#003366]', 'font-black', 'bg-blue-50/50', 'rounded-md');
+                    }
+                });
+            });
+        </script>
+    <div class="mt-auto px-4 pb-6 border-t border-slate-50 pt-6">
+            <button onclick="handleLogout()" class="flex items-center gap-3 w-full px-4 py-3 text-red-500 font-bold hover:bg-red-50 rounded-xl transition-all group">
+                <span class="material-symbols-outlined group-hover:rotate-180 transition-transform duration-500">logout</span>
+                <span class="text-[13px]">시스템 로그아웃</span>
+            </button>
+        </div>
+
+        <script>
+            // 💡 로그아웃 처리 함수
+            function handleLogout() {
+                if (confirm("시스템에서 로그아웃 하시겠습니까?")) {
+                    // 1. 브라우저에 저장된 모든 권역장 접속 정보 삭제
+                    localStorage.removeItem('manager_key');
+                    localStorage.removeItem('manager_center');
+                    
+                    // 2. 접속 화면으로 즉시 이동
+                    window.location.href = "auth_login.html";
+                }
+            }
+
+            // 💡 세션 가드: 로그인 정보가 없으면 접속 차단 (보안 강화)
+            document.addEventListener("DOMContentLoaded", () => {
+                const managerKey = localStorage.getItem('manager_key');
+                // 현재 페이지가 로그인 페이지가 아닌데 키가 없다면 로그인 페이지로 튕겨냄
+                if (!managerKey && !window.location.pathname.includes('auth_login.html')) {
+                    alert("접속 정보가 없습니다. 다시 로그인해 주세요.");
+                    window.location.href = "auth_login.html";
+                }
+            });
+        </script>
+    </aside>
+
+
+    <div class="flex-1 ml-64 flex flex-col">
+        <header class="fixed top-0 right-0 w-[calc(100%-16rem)] z-30 bg-white/85 backdrop-blur-xl border-b border-slate-100 flex justify-between items-center px-8 h-16">
+            <span class="text-xl font-black tracking-tighter text-on-surface">Logistics Admin</span>
+        </header>
+
+        <main class="flex-1 p-8 pt-24 overflow-y-auto">
+            <div class="max-w-4xl mx-auto">
+                <div class="mb-8">
+                    <h2 class="text-[2rem] font-bold text-on-surface tracking-tight mb-2">권역장 정보 관리</h2>
+                    <p class="text-sm text-on-surface-variant">소속 권역을 선택하고 사업자 정보를 관리하세요.</p>
+                </div>
+
+                <div class="bg-primary/5 p-6 rounded-xl border border-primary/10 mb-8 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] font-bold text-primary uppercase tracking-widest mb-2">1. 소속 센터 선택</label>
+                            <select id="center-select" onchange="updateRegionOptions()" class="w-full bg-white border-slate-200 rounded-lg px-4 py-3 font-bold text-slate-700 outline-none focus:ring-2 focus:ring-primary/20">
+                                <option value="">센터를 선택하세요</option>
+                                <option value="양지센터">양지센터</option><option value="안성센터">안성센터</option><option value="대전센터">대전센터</option>
+                                <option value="광주센터">광주센터</option><option value="전북센터">전북센터</option><option value="전남센터">전남센터</option>
+                                <option value="대구센터">대구센터</option><option value="부산센터">부산센터</option><option value="창원센터">창원센터</option>
+                                <option value="울산센터">울산센터</option><option value="제주센터">제주센터</option><option value="고객센터">고객센터</option>
+                                <option value="이케아">이케아</option><option value="오늘의집">오늘의집</option><option value="기타">기타</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-primary uppercase tracking-widest mb-2">2. 권역 시공팀 선택 (마스터 키)</label>
+                            <div id="region-input-container">
+                                <select id="region-select" class="w-full bg-white border-slate-200 rounded-lg px-4 py-3 font-bold text-slate-400 outline-none" disabled>
+                                    <option value="">센터를 먼저 선택하세요</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-100">
+                    <h3 class="text-[1.125rem] font-medium text-on-surface mb-6 border-b border-slate-100 pb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">business</span>
+                        Business Information
+                    </h3>
+
+                    <form onsubmit="saveManagerInfo(event)" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="block text-[0.6875rem] font-bold text-on-surface uppercase tracking-wider">권역장 사업자명</label>
+                                <input id="biz-name" class="w-full bg-slate-50 border border-slate-200 rounded-md px-4 py-3 outline-none" type="text" required>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-[0.6875rem] font-bold text-on-surface uppercase tracking-wider">권역장 사업자 등록번호</label>
+                                <input id="biz-no" oninput="formatBizNo(this)" maxlength="12" class="w-full bg-slate-50 border border-slate-200 rounded-md px-4 py-3 outline-none" placeholder="000-00-00000" type="text" required>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <label class="block text-[0.6875rem] font-bold text-on-surface uppercase tracking-wider">권역장 사업자 형태</label>
+                            <div class="flex gap-6">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input value="개인사업자" name="business_type" type="radio" class="text-primary focus:ring-primary w-4 h-4" required>
+                                    <span class="text-[0.875rem] text-on-surface">개인사업자</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input value="법인사업자" name="business_type" type="radio" class="text-primary focus:ring-primary w-4 h-4" required>
+                                    <span class="text-[0.875rem] text-on-surface">법인사업자</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="block text-[0.6875rem] font-bold text-on-surface uppercase tracking-wider">권역장 사업자 소재지</label>
+                            <input id="biz-address" class="w-full bg-slate-50 border border-slate-200 rounded-md px-4 py-3 outline-none" type="text" required>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="block text-[0.6875rem] font-bold text-on-surface uppercase tracking-wider">권역장 사업자 명의</label>
+                                <input id="biz-owner" class="w-full bg-slate-50 border border-slate-200 rounded-md px-4 py-3 outline-none" type="text" required>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-[0.6875rem] font-bold text-on-surface uppercase tracking-wider">권역장 사업자 연락처</label>
+                                <input id="biz-contact" oninput="formatPhone(this)" maxlength="13" class="w-full bg-slate-50 border border-slate-200 rounded-md px-4 py-3 outline-none" type="text" required>
+                            </div>
+                        </div>
+
+                        <div class="pt-8 mt-8 border-t border-slate-100 flex justify-end gap-3">
+                            <button id="submit-btn" type="submit" class="bg-primary text-white px-10 py-3 rounded-lg font-bold shadow-sm flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[18px]">save</span> 저장하기
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const GOOGLE_APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxABPrmCFVHRv6TpZR3QOeASYp5qnsdqKiqztX4SJcVTalj-Q87Vabrt9fe9Ji07PyE/exec";
+
+        const regionData = {
+            "양지센터": ["IA01이동훈", "IB01신민혁", "IC01김태영", "IE01전종규", "IF01김태안", "IH01신승민", "II01정득수", "FA01김현섭", "FB17이정일", "FC19신승현", "FD25손대만", "FE30김정훈", "FF34김용훈", "FI50이현석", "PA00황원영", "MA01이승민", "RT01강민섭", "OT01강민섭"],
+            "안성센터": ["AD01전종규", "AZ01이수완", "AJ01정득수"],
+            "대전센터": ["TA01김점동", "TC01김기진", "TD01김경진", "TE01오진우", "TF01최재강"],
+            "광주센터": ["GA01김영삼", "GB01김재랑"],
+            "전북센터": ["JB01김민상"],
+            "전남센터": ["GN01윤성민"],
+            "대구센터": ["DC01신종화", "DD01임재복", "DE01이찬희"],
+            "부산센터": ["SA01구본준", "SB01김태호", "SD01권재균"],
+            "창원센터": ["CW01권재균"],
+            "울산센터": ["US01임성현"],
+            "제주센터": ["JJ01윤성민"],
+            "고객센터": ["HA01전남성", "HB01안동준", "HC01박승훈", "HD01김태영", "HE01궉상우"]
+        };
+
+        function updateRegionOptions(savedValue) {
+            const center = document.getElementById('center-select').value;
+            const container = document.getElementById('region-input-container');
+            
+            if (center === "이케아" || center === "오늘의집" || center === "기타") {
+                container.innerHTML = `<input type="text" id="region-select" onchange="loadManagerData()" class="w-full bg-white border-slate-200 rounded-lg px-4 py-3 font-bold outline-none focus:ring-2 focus:ring-primary/20" placeholder="권역명을 직접 입력하세요">`;
+            } else if (regionData[center]) {
+                let options = `<option value="">권역을 선택하세요</option>`;
+                regionData[center].forEach(team => options += `<option value="${team}">${team}</option>`);
+                container.innerHTML = `<select id="region-select" onchange="loadManagerData()" class="w-full bg-white border-slate-200 rounded-lg px-4 py-3 font-bold outline-none focus:ring-2 focus:ring-primary/20">${options}</select>`;
+            } else {
+                container.innerHTML = `<select id="region-select" class="w-full bg-white border-slate-200 rounded-lg px-4 py-3 font-bold text-slate-400 outline-none" disabled><option value="">센터를 먼저 선택하세요</option></select>`;
+            }
+
+            if (savedValue) document.getElementById('region-select').value = savedValue;
+        }
+
+        async function loadManagerData() {
+            const teamName = document.getElementById('region-select').value;
+            if(!teamName) return;
+
+            const btn = document.getElementById('submit-btn');
+            btn.innerText = "불러오는 중...";
+            
+            try {
+                const res = await fetch(`${GOOGLE_APP_SCRIPT_URL}?teamName=${encodeURIComponent(teamName)}&type=REGION_MANAGER`);
+                const result = await res.json();
+                if(result.result === 'success') {
+                    const d = result.data;
+                    document.getElementById('biz-name').value = d['권역장 사업자명'] || '';
+                    document.getElementById('biz-no').value = d['권역장 사업자 등록번호'] || '';
+                    document.getElementById('biz-owner').value = d['권역장 사업자 명의'] || '';
+                    document.getElementById('biz-contact').value = d['권역장 사업자 연락처'] || '';
+                    document.getElementById('biz-address').value = d['권역장 사업자 소재지'] || '';
+                    const bizType = d['권역장 사업자 형태'];
+                    if (bizType) {
+                        const radios = document.getElementsByName('business_type');
+                        radios.forEach(r => { if(r.value === bizType) r.checked = true; });
+                    }
+                    localStorage.setItem('manager_key', teamName);
+                    localStorage.setItem('manager_center', document.getElementById('center-select').value);
+                }
+            } catch(e) {}
+            btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">save</span> 저장하기';
+        }
+
+        async function saveManagerInfo(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            btn.innerText = "저장 중..."; btn.disabled = true;
+
+            const payload = {
+                "센터": document.getElementById('center-select').value,
+                "권역 시공팀명": document.getElementById('region-select').value,
+                "권역장 사업자명": document.getElementById('biz-name').value,
+                "권역장 사업자 등록번호": document.getElementById('biz-no').value,
+                "권역장 사업자 형태": document.querySelector('input[name="business_type"]:checked')?.value,
+                "권역장 사업자 명의": document.getElementById('biz-owner').value,
+                "권역장 사업자 연락처": document.getElementById('biz-contact').value,
+                "권역장 사업자 소재지": document.getElementById('biz-address').value
+            };
+
+            try {
+                await fetch(GOOGLE_APP_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ type: "REGION_MANAGER", payload: payload })
+                });
+                alert("저장되었습니다.");
+            } catch(e) { alert("오류 발생"); }
+            btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">save</span> 저장하기';
+            btn.disabled = false;
+        }
+
+// 💡 1. 사업자 등록번호 자동 하이픈 (000-00-00000)
+        function formatBizNo(el) {
+            // 숫자만 남기고 다 지움
+            let val = el.value.replace(/[^0-9]/g, '');
+            
+            if (val.length > 3 && val.length <= 5) {
+                val = val.replace(/(\d{3})(\d+)/, '$1-$2');
+            } else if (val.length > 5) {
+                val = val.replace(/(\d{3})(\d{2})(\d+)/, '$1-$2-$3');
+            }
+            // 최대 12자리까지만 입력되도록 제한 (숫자 10개 + 하이픈 2개)
+            el.value = val.substring(0, 12);
+        }
+
+        // 💡 2. 연락처 자동 하이픈 (000-0000-0000 또는 000-000-0000)
+        function formatPhone(el) {
+            // 숫자만 남기고 다 지움
+            let val = el.value.replace(/[^0-9]/g, '');
+            
+            if (val.length > 3 && val.length <= 7) {
+                val = val.replace(/(\d{3})(\d+)/, '$1-$2');
+            } else if (val.length > 7) {
+                // 10자리 전화번호 (예: 02-123-4567, 010-123-4567)와 11자리 대응
+                if (val.length === 10) {
+                    val = val.replace(/(\d{3})(\d{3})(\d+)/, '$1-$2-$3');
+                } else {
+                    val = val.replace(/(\d{3})(\d{4})(\d+)/, '$1-$2-$3');
+                }
+            }
+            // 최대 13자리까지만 입력되도록 제한 (숫자 11개 + 하이픈 2개)
+            el.value = val.substring(0, 13);
+        }
+
+        window.onload = () => {
+            const savedCenter = localStorage.getItem('manager_center');
+            const savedKey = localStorage.getItem('manager_key');
+            if(savedCenter) {
+                document.getElementById('center-select').value = savedCenter;
+                updateRegionOptions(savedKey);
+                if(savedKey) loadManagerData();
+            }
+        };
+    </script>
+</body>
+</html>

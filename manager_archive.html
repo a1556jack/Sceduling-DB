@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>권역장 아카이브 - Logistics Precision</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: { extend: { colors: { primary: "#003366", background: "#f7f9fb" } } }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', 'Noto Sans KR', sans-serif; }
+    </style>
+</head>
+<body class="flex min-h-screen bg-[#f7f9fb] text-[#2a3439]">
+    
+    <aside class="w-64 h-screen fixed left-0 top-0 z-40 flex flex-col border-r border-slate-100 bg-white shadow-sm py-6">
+        <div class="px-6 mb-8">
+                <a href="manager_index.html" class="block group">
+                    <h1 class="text-xl font-black tracking-tight text-[#003366] uppercase group-hover:text-blue-600 transition-colors cursor-pointer leading-tight">
+                        권역 통합<br>정보 관리
+                    </h1>
+                    <div class="h-1 w-8 bg-[#003366] mt-2 group-hover:w-16 transition-all"></div>
+                </a>
+            </div>
+        <nav class="flex-1 overflow-y-auto px-2">
+            <div class="mb-4">
+                <div class="flex items-center gap-3 px-4 py-3 bg-slate-50 text-[#003366] font-bold border-l-4 border-[#003366]">
+                    <span class="material-symbols-outlined">corporate_fare</span> 권역 통합 정보 관리
+                </div>
+                <div class="ml-12 mt-2 space-y-3 border-l border-slate-100 pb-4">
+                    <div>
+                        <div class="block py-1.5 px-2 text-[13px] font-bold text-slate-700">권역 정보 관리</div>
+                        <div class="ml-3 space-y-1">
+                            <a class="nav-link block text-[12px] text-slate-500 hover:text-[#003366] py-1.5 px-2" href="manager_info.html">- 권역장 정보 관리</a>
+                            <a class="nav-link block text-[12px] text-slate-500 hover:text-[#003366] py-1.5 px-2" href="team_management.html">- 권역 시공팀 정보 관리</a>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="block py-1.5 px-2 text-[13px] font-bold text-slate-700">권역 아카이브</div>
+                        <div class="ml-3 space-y-1">
+                            <a class="nav-link block text-[12px] text-[#003366] font-black bg-blue-50/50 py-1.5 px-2 rounded-md" href="manager_archive.html">- 권역장 아카이브</a>
+                            <a class="nav-link block text-[12px] text-slate-500 hover:text-[#003366] py-1.5 px-2" href="team_archive.html">- 권역 시공팀 아카이브</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    <div class="mt-auto px-4 pb-6 border-t border-slate-50 pt-6">
+            <button onclick="handleLogout()" class="flex items-center gap-3 w-full px-4 py-3 text-red-500 font-bold hover:bg-red-50 rounded-xl transition-all group">
+                <span class="material-symbols-outlined group-hover:rotate-180 transition-transform duration-500">logout</span>
+                <span class="text-[13px]">시스템 로그아웃</span>
+            </button>
+        </div>
+
+        <script>
+            // 💡 로그아웃 처리 함수
+            function handleLogout() {
+                if (confirm("시스템에서 로그아웃 하시겠습니까?")) {
+                    // 1. 브라우저에 저장된 모든 권역장 접속 정보 삭제
+                    localStorage.removeItem('manager_key');
+                    localStorage.removeItem('manager_center');
+                    
+                    // 2. 접속 화면으로 즉시 이동
+                    window.location.href = "auth_login.html";
+                }
+            }
+
+            // 💡 세션 가드: 로그인 정보가 없으면 접속 차단 (보안 강화)
+            document.addEventListener("DOMContentLoaded", () => {
+                const managerKey = localStorage.getItem('manager_key');
+                // 현재 페이지가 로그인 페이지가 아닌데 키가 없다면 로그인 페이지로 튕겨냄
+                if (!managerKey && !window.location.pathname.includes('auth_login.html')) {
+                    alert("접속 정보가 없습니다. 다시 로그인해 주세요.");
+                    window.location.href = "auth_login.html";
+                }
+            });
+        </script>
+    </aside>
+
+    <main class="flex-1 ml-64 flex flex-col min-h-screen">
+        <header class="flex justify-between items-center px-8 h-16 bg-white/85 backdrop-blur-xl border-b border-slate-100 sticky top-0 z-30">
+            <span class="text-sm font-bold text-slate-500" id="manager-identity">권역장 식별 중...</span>
+            <div class="text-xs font-bold text-slate-400" id="sync-status">데이터 동기화 대기</div>
+        </header>
+
+        <div class="p-10 max-w-7xl mx-auto w-full flex-1 flex flex-col gap-10">
+            <section class="flex flex-col gap-3">
+                <h1 class="text-3xl font-black text-slate-800 tracking-tight">필수 비즈니스 문서 (권역장)</h1>
+                <p class="text-sm text-slate-500 max-w-2xl font-medium">권역 운영에 필요한 6종의 서류를 관리합니다. 업로드 시 구글 드라이브에 자동 보관 및 시트에 링크가 기록됩니다.</p>
+            </section>
+
+            <section id="document-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                </section>
+        </div>
+    </main>
+
+    <input type="file" id="file-input" class="hidden" accept=".pdf, image/*">
+
+    <script>
+        // 🚨 1. 본인의 구글 앱 스크립트 웹 앱 URL을 여기에 붙여넣으세요!
+        const GOOGLE_APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxABPrmCFVHRv6TpZR3QOeASYp5qnsdqKiqztX4SJcVTalj-Q87Vabrt9fe9Ji07PyE/exec";
+
+        // 권역장 필수 서류 6종 정의
+        const REQUIRED_DOCS = [
+            { key: '사업자등록증', icon: 'description' },
+            { key: '사업장 등기부등본', icon: 'domain' },
+            { key: '사업장 임대차계약서', icon: 'assignment' },
+            { key: '택배사업자 영업점 위탁 계약서', icon: 'handshake' },
+            { key: '택배사업자 영업점 위탁 동의서', icon: 'fact_check' },
+            { key: '시공 위탁 계약서', icon: 'architecture' }
+        ];
+
+        let currentDocKey = ""; // 현재 클릭한 서류 이름 저장용
+
+        // 데이터 로드: 시트에서 현재 업로드된 파일이 있는지 확인
+        async function loadArchiveData() {
+            const status = document.getElementById('sync-status');
+            const managerKey = localStorage.getItem('manager_key'); // manager_info에서 저장한 권역 시공팀명
+            
+            if (!managerKey) {
+                alert("권역장 정보가 없습니다. '권역장 정보 관리' 메뉴에서 센터와 권역을 먼저 선택해 주세요.");
+                return;
+            }
+            
+            document.getElementById('manager-identity').innerText = `접속 권역: ${managerKey}`;
+            status.innerHTML = `<span class="text-[#003366] animate-pulse">데이터 로드 중...</span>`;
+
+            try {
+                // 서버에 현재 권역장 데이터 요청
+                const res = await fetch(`${GOOGLE_APP_SCRIPT_URL}?teamName=${encodeURIComponent(managerKey)}&type=REGION_MANAGER`);
+                const result = await res.json();
+                
+                if (result.result === 'success') {
+                    renderCards(result.data);
+                    status.innerText = "최신 상태";
+                } else {
+                    renderCards({});
+                    status.innerText = "등록된 데이터 없음";
+                }
+            } catch (e) {
+                status.innerText = "통신 오류";
+                console.error(e);
+            }
+        }
+
+        // 화면에 서류 카드 그리기
+        function renderCards(data) {
+            const grid = document.getElementById('document-grid');
+            grid.innerHTML = '';
+
+            REQUIRED_DOCS.forEach(doc => {
+                const fileUrl = data[doc.key];
+                const isUploaded = !!fileUrl && fileUrl.toString().startsWith('http');
+
+                const card = `
+                <div class="bg-white rounded-2xl p-6 flex flex-col gap-6 shadow-sm border border-slate-100 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1.5 h-full ${isUploaded ? 'bg-[#003366]' : 'bg-red-500'}"></div>
+                    <div class="flex justify-between items-start">
+                        <div class="p-3 bg-slate-50 rounded-xl text-[#003366]"><span class="material-symbols-outlined">${doc.icon}</span></div>
+                        <span class="${isUploaded ? 'bg-blue-50 text-blue-700 border-blue-100' : 'bg-red-50 text-red-700 border-red-100'} text-[10px] font-black px-2.5 py-1 rounded-full uppercase border">
+                            ${isUploaded ? 'Verified' : 'Required'}
+                        </span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-1">${doc.key}</h3>
+                        <p class="text-xs font-bold ${isUploaded ? 'text-green-600' : 'text-red-500'} flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px]">${isUploaded ? 'check_circle' : 'warning'}</span>
+                            ${isUploaded ? '서류가 정상 등록되었습니다.' : '서류 업로드가 필요합니다.'}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 mt-auto pt-5 border-t border-slate-50">
+                        <button onclick="triggerUpload('${doc.key}')" class="flex-1 bg-slate-50 text-slate-700 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-100 border border-slate-200 flex justify-center items-center gap-2">
+                            <span class="material-symbols-outlined text-[18px]">upload</span> ${isUploaded ? '교체하기' : '업로드'}
+                        </button>
+                        ${isUploaded ? 
+                            `<a href="${fileUrl}" target="_blank" class="w-11 h-11 flex items-center justify-center text-[#003366] bg-blue-50 rounded-xl border border-blue-100 hover:bg-blue-100 transition-colors"><span class="material-symbols-outlined">visibility</span></a>` : 
+                            `<button disabled class="w-11 h-11 flex items-center justify-center text-slate-300 bg-slate-50 rounded-xl border border-slate-100 cursor-not-allowed"><span class="material-symbols-outlined">visibility</span></button>`
+                        }
+                    </div>
+                </div>`;
+                grid.insertAdjacentHTML('beforeend', card);
+            });
+        }
+
+        // 버튼 클릭 시 파일 선택창 띄우기
+        function triggerUpload(docKey) {
+            currentDocKey = docKey;
+            document.getElementById('file-input').click();
+        }
+
+        // 파일이 선택되면 실행되는 로직
+        document.getElementById('file-input').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const managerKey = localStorage.getItem('manager_key');
+            const status = document.getElementById('sync-status');
+            
+            // UI 상태 업데이트
+            status.innerHTML = `<span class="text-orange-600 animate-pulse">${currentDocKey} 전송 중...</span>`;
+
+            // 1. 파일을 읽어서 Base64 문자열로 변환
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = async () => {
+                const base64Data = reader.result.split(',')[1];
+                
+                // 2. 서버로 보낼 데이터 묶음(Payload) 구성
+                const bodyData = {
+                    type: "REGION_MANAGER", // 💡 서버에게 권역장 데이터임을 알림
+                    payload: { "권역 시공팀명": managerKey }, // 💡 행을 찾을 마스터 키
+                    fileData: base64Data, // 💡 파일 내용
+                    columnName: currentDocKey, // 💡 저장할 열 제목 (예: 사업자등록증)
+                    mimeType: file.type // 💡 파일 형식
+                };
+
+                try {
+                    // 3. 서버에 POST 전송 (CORS 회피를 위해 text/plain 헤더 사용)
+                    const res = await fetch(GOOGLE_APP_SCRIPT_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(bodyData)
+                    });
+                    
+                    const result = await res.json();
+                    
+                    if (result.result === 'success') {
+                        alert(`${currentDocKey} 업로드에 성공했습니다!`);
+                        loadArchiveData(); // 화면 갱신
+                    } else {
+                        // 💡 구체적인 실패 원인을 팝업으로 띄움
+                        alert("업로드 실패 원인: " + (result.message || "알 수 없는 서버 오류"));
+                        status.innerText = "업로드 실패";
+                    }
+                } catch (err) {
+                    alert("통신 오류가 발생했습니다. 앱 스크립트 배포 주소를 확인해 주세요.");
+                    console.error(err);
+                    status.innerText = "통신 실패";
+                }
+            };
+            
+            e.target.value = ''; // 다음 업로드를 위해 파일 선택 초기화
+        });
+
+        // 페이지 시작 시 데이터 로드
+        window.onload = loadArchiveData;
+    </script>
+</body>
+</html>
